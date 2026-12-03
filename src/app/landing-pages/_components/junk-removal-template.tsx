@@ -48,7 +48,39 @@ export function JunkRemovalTemplate({
   targetCity,
   localSeoData,
 }: TemplateProps) {
-  const [content, setContent] = useState<any>(null);
+  const content = React.useMemo<any>(() => {
+    const staticContent = getContentForService(service);
+    if (websiteConfig) {
+      const mergedReviews = [
+        ...(websiteConfig.reviews?.items || []),
+        ...(staticContent.reviews?.items || [])
+      ];
+      const uniqueReviews = Array.from(new Map(mergedReviews.map(item => [item.quote, item])).values());
+
+      return {
+        ...websiteConfig,
+        reviews: {
+          ...websiteConfig.reviews,
+          title: websiteConfig.reviews?.title || staticContent.reviews?.title,
+          items: uniqueReviews
+        },
+        images: staticContent.images,
+        about: {
+          ...staticContent.about,
+          ...websiteConfig.about,
+        },
+        hero: {
+          ...staticContent.hero,
+          ...websiteConfig.hero,
+        },
+        services: {
+          ...staticContent.services,
+          ...websiteConfig.services,
+        }
+      };
+    }
+    return staticContent;
+  }, [service, websiteConfig]);
   const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true }));
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -103,48 +135,7 @@ export function JunkRemovalTemplate({
     }
   };
 
-  useEffect(() => {
-    const staticContent = getContentForService(service);
-    if (websiteConfig) {
-      const mergedReviews = [
-        ...(websiteConfig.reviews?.items || []),
-        ...(staticContent.reviews?.items || [])
-      ];
-      const uniqueReviews = Array.from(new Map(mergedReviews.map(item => [item.quote, item])).values());
 
-      setContent({
-        ...websiteConfig,
-        reviews: {
-          ...websiteConfig.reviews,
-          title: websiteConfig.reviews?.title || staticContent.reviews?.title,
-          items: uniqueReviews
-        },
-        images: staticContent.images,
-        about: {
-          ...staticContent.about,
-          ...websiteConfig.about,
-        },
-        hero: {
-          ...staticContent.hero,
-          ...websiteConfig.hero,
-        },
-        services: {
-          ...staticContent.services,
-          ...websiteConfig.services,
-        }
-      });
-    } else {
-      setContent(staticContent);
-    }
-  }, [service, websiteConfig]);
-
-  if (!content) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-slate-50">
-        <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
-      </div>
-    );
-  }
 
   const phone = phoneProp || content.phone || '(000) 000-0000';
   const companyName = companyNameProp || content.companyName || 'Junk Removal Pros';

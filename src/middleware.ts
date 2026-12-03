@@ -48,6 +48,14 @@ export default function middleware(req: NextRequest) {
         return NextResponse.next();
   }
 
+  // Canonicalize www. custom domains to apex with a 301 permanent redirect
+  // so crawlers and users never hit a "Domain Not Connected" soft-404 on www.
+  if (hostname.toLowerCase().startsWith('www.')) {
+    const apexHost = hostname.slice(4);
+    const redirectUrl = new URL(`https://${apexHost}${path}`);
+    return NextResponse.redirect(redirectUrl, 301);
+  }
+
   // Otherwise, it's a custom domain, rewrite to our custom-domain dynamic route
   return NextResponse.rewrite(new URL(`/custom-domain/${hostname}${path}`, req.url));
 }

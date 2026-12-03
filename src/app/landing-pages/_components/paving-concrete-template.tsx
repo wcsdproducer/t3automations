@@ -56,7 +56,27 @@ export function PavingConcreteTemplate({
   targetCity,
   localSeoData,
 }: TemplateProps) {
-  const [content, setContent] = useState<any>(null);
+  const content = React.useMemo<any>(() => {
+    const staticContent = getContentForService("Paving & Concrete");
+    if (websiteConfig) {
+      const mergedReviews = [
+        ...(websiteConfig.reviews?.items || []),
+        ...(staticContent.reviews?.items || [])
+      ];
+      const uniqueReviews = Array.from(new Map(mergedReviews.map(item => [item.quote, item])).values());
+
+      return {
+        ...websiteConfig,
+        reviews: {
+          ...websiteConfig.reviews,
+          title: websiteConfig.reviews?.title || staticContent.reviews.title,
+          items: uniqueReviews
+        },
+        images: staticContent.images,
+      };
+    }
+    return staticContent;
+  }, [websiteConfig]);
   const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true }));
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -107,30 +127,7 @@ export function PavingConcreteTemplate({
     }
   };
 
-  useEffect(() => {
-    const staticContent = getContentForService("Paving & Concrete");
-    if (websiteConfig) {
-      const mergedReviews = [
-        ...(websiteConfig.reviews?.items || []),
-        ...(staticContent.reviews?.items || [])
-      ];
-      const uniqueReviews = Array.from(new Map(mergedReviews.map(item => [item.quote, item])).values());
 
-      setContent({
-        ...websiteConfig,
-        reviews: {
-          ...websiteConfig.reviews,
-          title: websiteConfig.reviews?.title || staticContent.reviews.title,
-          items: uniqueReviews
-        },
-        images: staticContent.images,
-      });
-    } else {
-      setContent(staticContent);
-    }
-  }, [websiteConfig]);
-
-  if (!content) return <div className="h-screen w-full flex items-center justify-center">Loading...</div>;
 
   const phone = formatPhone(phoneProp);
   const companyName = companyNameProp || content.companyName;

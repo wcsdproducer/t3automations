@@ -36,7 +36,16 @@ export function Template1Content({
   bookingUrl = '',
   websiteConfig,
 }: TemplateProps) {
-  const [content, setContent] = useState<any>(null);
+  const content = React.useMemo<any>(() => {
+    const staticContent = getContentForService(service);
+    if (websiteConfig) {
+      return {
+        ...websiteConfig,
+        images: staticContent.images,
+      };
+    }
+    return staticContent;
+  }, [service, websiteConfig]);
   const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true, stopOnMouseEnter: true }));
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -88,19 +97,7 @@ export function Template1Content({
     }
   };
 
-  useEffect(() => {
-    const staticContent = getContentForService(service);
-    if (websiteConfig) {
-      setContent({
-        ...websiteConfig,
-        images: staticContent.images,
-      });
-    } else {
-      setContent(staticContent);
-    }
-  }, [service, websiteConfig]);
 
-  if (!content) return <div className="h-screen w-full flex items-center justify-center">Loading...</div>;
 
   const phone = formatPhone(phoneProp);
   const companyName = companyNameProp || content.companyName;

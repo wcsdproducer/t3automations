@@ -203,7 +203,16 @@ export function Template3Content({
   fontPair = 'modern-corporate',
   colorPalette = 'deep-midnight',
 }: TemplateProps) {
-  const [content, setContent] = useState<any>(null);
+  const content = React.useMemo<any>(() => {
+    const staticContent = getContentForService(service);
+    if (websiteConfig) {
+      return {
+        ...websiteConfig,
+        images: staticContent.images,
+      };
+    }
+    return staticContent;
+  }, [service, websiteConfig]);
   const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true, stopOnMouseEnter: true }));
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -269,19 +278,7 @@ export function Template3Content({
     }
   };
 
-  useEffect(() => {
-    const staticContent = getContentForService(service);
-    if (websiteConfig) {
-      setContent({
-        ...websiteConfig,
-        images: staticContent.images,
-      });
-    } else {
-      setContent(staticContent);
-    }
-  }, [service, websiteConfig]);
 
-  if (!content) return <div className="h-screen w-full flex items-center justify-center bg-slate-950 text-white">Loading...</div>;
 
   const isJunkRemoval = service === 'Junk Removal' || service === 'Junk Removal & Moving';
   const phone = formatPhone(phoneProp);
