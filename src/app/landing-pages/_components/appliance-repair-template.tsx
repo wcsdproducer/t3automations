@@ -21,6 +21,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { submitLead } from '@/app/actions/leads';
+import { trackLeadConversion } from '@/components/ConversionTracker';
 import { useToast } from '@/hooks/use-toast';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { ChatbotWidget } from './chatbot-widget';
@@ -125,6 +126,7 @@ export function ApplianceRepairTemplate({
     setIsSubmitting(false);
 
     if (res.success) {
+      trackLeadConversion('landing-page-form');
       toast({
         title: 'Quote Requested Successfully',
         description: 'Our appliance technicians will call or text you shortly.',

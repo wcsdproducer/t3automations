@@ -6,6 +6,7 @@ export const config = {
       '/((?!api/|_next/|_static/|_vercel|[\\w-]+\\.\\w+).*)',
       '/sitemap.xml',
       '/robots.txt',
+      '/llms.txt',
       '/google0d0f48a865c38e34.html',
     ],
 };

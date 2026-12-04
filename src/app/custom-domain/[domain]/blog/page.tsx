@@ -141,11 +141,8 @@ export default async function CustomDomainBlogIndexPage({
       })
       .sort((a: any, b: any) => b._ts - a._ts);
 
-    // Show all curated long-tail posts (seoIndexed === true) + top 5 legacy fallback posts.
-    // Keeps 300+ noindexed legacy posts off the /blog archive to preserve crawl budget & UX.
-    const curated = allPublished.filter((b: any) => b.seoIndexed === true);
-    const legacyFallback = allPublished.filter((b: any) => b.seoIndexed !== true).slice(0, 5);
-    blogs = [...curated, ...legacyFallback];
+    // Show only curated long-tail posts (seoIndexed === true).
+    blogs = allPublished.filter((b: any) => b.seoIndexed === true);
   } catch (error) {
     console.error('[custom-domain-blog-index] Blogs fetch error:', error);
   }

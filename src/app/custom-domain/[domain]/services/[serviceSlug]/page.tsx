@@ -88,8 +88,10 @@ export async function generateMetadata({
 
   const city = profile.targetCity?.split(',')[0]?.trim() || 'Your Area';
   const companyName = profile.businessName || 'Local Service Pros';
-  const title = `${svc.name} in ${city} | ${companyName}`;
-  const description = `${svc.description} Serving ${city} with upfront pricing (${svc.priceRange}) and fast turnaround (${svc.turnaround}). Call ${companyName} today!`;
+  const rawTitle = `${svc.shortName || svc.name} in ${city} | ${companyName}`;
+  const title = rawTitle.length > 60 ? `${svc.shortName || svc.name} in ${city}` : rawTitle;
+  const rawDesc = `${svc.shortName || svc.name} in ${city} (${svc.priceRange}). ${svc.turnaround} turnaround. Call ${companyName} for a free estimate!`;
+  const description = rawDesc.length > 155 ? `${rawDesc.slice(0, 152)}...` : rawDesc;
   const canonicalUrl = `https://${cleanDomain}/services/${serviceSlug}`;
   const rawLogo = profile.logoUrl || '';
   const ogImage = rawLogo
@@ -160,28 +162,11 @@ export default async function ServiceSiloPage({
     },
   };
 
-  const faqJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: svc.faqs.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: f.a,
-      },
-    })),
-  };
-
   return (
     <div className="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       {measurementId && (
         <>

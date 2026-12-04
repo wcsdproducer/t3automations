@@ -94,15 +94,12 @@ export async function generateMetadata({
   const rawLogoUrl = profile.logoUrl || '';
   const logoUrl = rawLogoUrl.startsWith('/') ? `https://${cleanDomain}${rawLogoUrl}` : rawLogoUrl;
 
-  // Only allow indexing for top 5 surrounding cities; noindex thin neighborhood/extra doorway pages
-  const top5CitySlugs = surroundingCities.slice(0, 5).map((loc: any) => slugify(typeof loc === 'string' ? loc : loc.name));
-  const shouldIndex = top5CitySlugs.includes(citySlug);
-
+  // Noindex template-swapped city doorway pages to avoid Google doorway/duplicate penalties.
   return {
     metadataBase: new URL(`https://${cleanDomain}`),
     title,
     description,
-    robots: shouldIndex ? { index: true, follow: true } : { index: false, follow: true },
+    robots: { index: false, follow: true },
     alternates: {
       canonical: canonicalUrl,
     },

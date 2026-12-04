@@ -21,6 +21,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { submitLead } from '@/app/actions/leads';
+import { trackLeadConversion } from '@/components/ConversionTracker';
 import { useToast } from '@/hooks/use-toast';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { ChatbotWidget } from './chatbot-widget';
@@ -125,6 +126,7 @@ export function PestControlTemplate({
     setIsSubmitting(false);
 
     if (res.success) {
+      trackLeadConversion('landing-page-form');
       toast({
         title: 'Quote Requested Successfully',
         description: 'Our pest control specialists will call or text you shortly.',
@@ -528,6 +530,7 @@ export function PestControlTemplate({
         businessProfileId={businessProfileId}
         companyName={companyName}
         blogLink={blogLink}
+        service={service || 'Pest Control'}
         localSeoData={localSeoData}
         theme="light"
       />

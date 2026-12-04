@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { submitLead } from '@/app/actions/leads';
+import { trackLeadConversion } from '@/components/ConversionTracker';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -43,6 +44,7 @@ export function BlogLeadForm({ businessProfileId, companyName }: BlogLeadFormPro
     setIsSubmitting(false);
 
     if (res.success) {
+      trackLeadConversion('blog-lead-form');
       toast({
         title: 'Success!',
         description: 'Your request has been submitted. We will contact you shortly.',

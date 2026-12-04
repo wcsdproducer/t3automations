@@ -20,6 +20,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { submitLead } from '@/app/actions/leads';
+import { trackLeadConversion } from '@/components/ConversionTracker';
 import { useToast } from '@/hooks/use-toast';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { ChatbotWidget } from './chatbot-widget';
@@ -122,6 +123,7 @@ export function TreeCareTemplate({
     const res = await submitLead({ ...data, businessProfileId });
     setIsSubmitting(false);
     if (res.success) {
+      trackLeadConversion('landing-page-form');
       toast({ title: 'Success', description: 'Your request has been submitted. We will be in touch shortly!' });
       form.reset();
     } else {
@@ -497,6 +499,7 @@ export function TreeCareTemplate({
         businessProfileId={businessProfileId}
         companyName={companyName}
         blogLink={blogLink}
+        service={service || 'Tree Services'}
         localSeoData={localSeoData}
         theme="light"
       />

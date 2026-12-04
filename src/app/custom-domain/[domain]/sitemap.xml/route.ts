@@ -62,29 +62,16 @@ export async function GET(
         return tB - tA;
       });
 
-    // Always index all curated long-tail posts (seoIndexed === true).
-    // Include up to 5 most recent legacy posts as fallback while curated library builds.
-    const curatedBlogs = allPublished.filter(b => b.seoIndexed === true);
-    const legacyFallback = allPublished.filter(b => b.seoIndexed !== true).slice(0, 5);
-    blogs = [...curatedBlogs, ...legacyFallback];
+    // Only include curated long-tail posts (seoIndexed === true) in sitemap.
+    blogs = allPublished.filter(b => b.seoIndexed === true);
   } catch (error) {
     console.error('[sitemap-custom-domain] Failed to fetch data:', error);
   }
 
   const baseUrl = `https://${cleanDomain}`;
 
-  // Only include top 5 primary surrounding cities (exclude thin neighborhood doorway pages)
-  const surroundingCities: any[] = (localSeoData?.surroundingCities || []).slice(0, 5);
-
-  const locationUrls = surroundingCities.map((city: any) => {
-    const name = typeof city === 'string' ? city : city.name;
-    return name ? `
-  <url>
-    <loc>${baseUrl}/${slugify(name)}</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>` : '';
-  }).join('');
+  // Exclude template-swapped city doorway pages from sitemap (all citySlug pages are noindex).
+  const locationUrls = '';
 
   const serviceUrls = getServicesForNiche(service).map(svc => `
   <url>

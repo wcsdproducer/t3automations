@@ -21,6 +21,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { submitLead } from '@/app/actions/leads';
+import { trackLeadConversion } from '@/components/ConversionTracker';
 import { useToast } from '@/hooks/use-toast';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { ChatbotWidget } from './chatbot-widget';
@@ -125,6 +126,7 @@ export function JunkRemovalTemplate({
     setIsSubmitting(false);
 
     if (res.success) {
+      trackLeadConversion('landing-page-form');
       toast({
         title: 'Hauling Scheduled Successfully',
         description: 'Our junk removal team will call or text you shortly to confirm your time slot.',
@@ -528,6 +530,7 @@ export function JunkRemovalTemplate({
         businessProfileId={businessProfileId}
         companyName={companyName}
         blogLink={blogLink}
+        service={service || 'Junk Removal'}
         localSeoData={localSeoData}
         theme="light"
       />

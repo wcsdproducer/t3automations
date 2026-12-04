@@ -1,6 +1,7 @@
-export function getRelevantBlogImage(niche: string, keywords: string[] = [], title: string = '', slug: string = ''): string {
-  const normNiche = niche.toLowerCase().trim();
-  const searchStr = `${title} ${keywords.join(' ')} ${slug}`.toLowerCase();
+export function getRelevantBlogImage(niche: string, keywords: string[] | string = [], title: string = '', slug: string = ''): string {
+  const normNiche = (niche || '').toLowerCase().trim();
+  const kwText = Array.isArray(keywords) ? keywords.join(' ') : String(keywords || '');
+  const searchStr = `${title} ${kwText} ${slug}`.toLowerCase();
 
   if (normNiche.includes('appliance')) {
     if (searchStr.includes('fridge') || searchStr.includes('refrigerator') || searchStr.includes('cool') || searchStr.includes('freez') || searchStr.includes('cold') || searchStr.includes('food')) {
@@ -67,6 +68,10 @@ export function getRelevantBlogImage(niche: string, keywords: string[] = [], tit
       return '/images/blog/blog-tree-storm.png';
     }
     return '/images/tree-hero.png';
+  }
+
+  if (normNiche.includes('pest')) {
+    return '/images/pest-hero.jpg';
   }
 
   if (normNiche.includes('junk')) {
